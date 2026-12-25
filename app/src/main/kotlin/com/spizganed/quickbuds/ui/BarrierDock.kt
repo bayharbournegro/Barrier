@@ -1,0 +1,177 @@
+package com.spizganed.quickbuds.ui
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import android.media.AudioManager
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.spizganed.quickbuds.R
+
+class BarrierDock(private val activity: Activity) : View(activity) {
+    private val d = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val names = arrayOf("Home", "EQ", "Settings")
+    private var selected = 0
+    private var position = 0f
+    private var held = false
+    private var animator: ValueAnimator? = null
+
+    // Selected tab color. Change this line for another color.
+    private val accent = Color.parseColor("#FFD60A")
+
+    private fun moveTo(tab: Int) {
+        selected = tab
+        animator?.cancel()
+        animator = ValueAnimator.ofFloat(position, tab.toFloat()).apply {
+            duration = 380
+            interpolator = OvershootInterpolator(1.4f)
+            addUpdateListener { position = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
+    private fun feedback() {
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.playSoundEffect(AudioManager.FX_KEY_CLICK, 0.3f)
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val top = height - 74 * d
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && e.y < top) return false
+        val tab = (e.x / width * 3).toInt().coerceIn(0, 2)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                if (!held) parent.requestDisallowInterceptTouchEvent(true)
+                held = true
+                if (tab != selected) { feedback(); moveTo(tab) }
+                invalidate()
+            }
+            MotionEvent.ACTION_UP -> { held = false; invalidate(); open(selected) }
+            MotionEvent.ACTION_CANCEL -> { held = false; moveTo(0) }
+        }
+        return true
+    }
+
+    private fun open(tab: Int) {
+        when (tab) {
+            0 -> activity.findViewById<ScrollView>(R.id.mainScroll)?.smoothScrollTo(0, 0)
+            1 -> activity.startActivity(Intent(activity, EqActivity::class.java))
+            else -> activity.startActivity(Intent(activity, SettingsActivity::class.java))
+        }
+    }
+
+    // Back on the home screen: highlight Home again.
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) { selected = 0; position = 0f; invalidate() }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val top = height - 74 * d
+        fill(Color.argb(215, 18, 18, 18))
+        canvas.drawRoundRect(0f, top, width.toFloat(), height.toFloat(), 37 * d, 37 * d, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1.5f * d
+        paint.color = Color.argb(65, 255, 255, 255)
+        canvas.drawRoundRect(d, top + d, width - d, height - d, 36 * d, 36 * d, paint)
+
+        val pillLeft = (6 + 70 * position) * d
+        fill(Color.argb(92, 255, 255, 255))
+        canvas.drawRoundRect(pillLeft, top + 6 * d, pillLeft + 130 * d, height - 6 * d, 31 * d, 31 * d, paint)
+
+        var x = 6 * d
+        for (i in names.indices) {
+            val near = (1f - Math.abs(position - i)).coerceIn(0f, 1f)
+            val w = (70 + 60 * near) * d
+            val color = if (i == selected) accent else Color.WHITE
+            val cy = top + 37 * d
+            fill(Color.WHITE)
+            paint.textSize = 15 * d
+            paint.typeface = Typeface.DEFAULT_BOLD
+            val label = if (i == selected) paint.measureText(names[i]) + 8 * d else 0f
+            val iconX = x + (w - 26 * d - label) / 2 + 13 * d
+            icon(canvas, i, iconX, cy, color)
+            if (i == selected) {
+                fill(color)
+                canvas.drawText(names[i], iconX + 21 * d, cy + 5 * d, paint)
+            }
+            x += w
+        }
+
+        if (held) {
+            val bx = (71 + 70 * position) * d
+            fill(Color.argb(230, 55, 55, 55))
+            canvas.drawCircle(bx, top - 46 * d, 34 * d, paint)
+            icon(canvas, selected, bx, top - 46 * d, accent)
+        }
+    }
+
+    private fun fill(color: Int) {
+        paint.style = Paint.Style.FILL
+        paint.color = color
+    }
+
+    private fun icon(canvas: Canvas, tab: Int, x: Float, y: Float, color: Int) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2.2f * d
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = color
+        fun line(a: Int, b: Int, c: Int, e: Int) =
+            canvas.drawLine(x + a * d, y + b * d, x + c * d, y + e * d, paint)
+        when (tab) {
+            0 -> {
+                val p = Path()
+                p.moveTo(x - 11 * d, y - d)
+                p.lineTo(x, y - 11 * d)
+                p.lineTo(x + 11 * d, y - d)
+                p.moveTo(x - 8 * d, y - 3 * d)
+                p.lineTo(x - 8 * d, y + 10 * d)
+                p.lineTo(x + 8 * d, y + 10 * d)
+                p.lineTo(x + 8 * d, y - 3 * d)
+                canvas.drawPath(p, paint)
+            }
+            1 -> {
+                line(-8, -10, -8, 10); line(0, -10, 0, 10); line(8, -10, 8, 10)
+                line(-11, 3, -5, 3); line(-3, -4, 3, -4); line(5, 5, 11, 5)
+            }
+            else -> {
+                canvas.drawCircle(x, y, 4 * d, paint)
+                canvas.drawCircle(x, y, 9 * d, paint)
+                line(0, -12, 0, -9); line(0, 9, 0, 12); line(-12, 0, -9, 0); line(9, 0, 12, 0)
+            }
+        }
+    }
+
+    companion object {
+        fun attach(activity: Activity) {
+            val dock = BarrierDock(activity)
+            val d = activity.resources.displayMetrics.density
+            val params = FrameLayout.LayoutParams(
+                (282 * d).toInt(), (160 * d).toInt(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            )
+            params.bottomMargin = (16 * d).toInt()
+            activity.addContentView(dock, params)
+            dock.post {
+                val bars = ViewCompat.getRootWindowInsets(dock)
+                    ?.getInsets(WindowInsetsCompat.Type.systemBars())
+                params.bottomMargin = (16 * d).toInt() + (bars?.bottom ?: 0)
+                dock.layoutParams = params
+            }
+        }
+    }
+}
