@@ -129,7 +129,7 @@ class SettingsActivity : Activity() {
             toggle(R.drawable.ic_dev_tools, R.string.settings_devtools_title, R.string.settings_devtools_sub, KEY_DEV_TOOLS_BUTTON, false))
 
         setContentView(ScrollView(this).apply {
-            BarrierDock.attach(this, 2)
+            BarrierDock.attach(this@SettingsActivity, 2)
             setBackgroundColor(ThemeRes.color(this@SettingsActivity, R.attr.appColorBg))
             addView(root)
         })
