@@ -325,7 +325,9 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
         maybeShowCrashReport()
         UsagePing.send(this)
 
+    
         setContentView(R.layout.activity_main)
+        BarrierDock.attach(this)
         
         mainLayout = findViewById<LinearLayout>(R.id.mainLayout)
         featureList = findViewById<LinearLayout>(R.id.featureList)
@@ -702,7 +704,7 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
             val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
             val side = ThemeRes.dp(this, 16f)
             v.setPadding(side + bars.left, ThemeRes.dp(this, 16f) + bars.top, side + bars.right, 0)
-            scroll.setPadding(0, 0, 0, ThemeRes.dp(this, 20f) + bars.bottom)
+            scroll.setPadding(0, 0, 0, ThemeRes.dp(this, 110f) + bars.bottom)
             insets
         }
         connPill.background = ThemeRes.ripple(this, ThemeRes.iconButton(this, 16f))
