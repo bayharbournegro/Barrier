@@ -56,7 +56,9 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug
       - name: Rename in app text
-        run: sed -i 's/QuickBuds/Barrier*/g' app/src/main/res/values*/strings*.xml
+        run: |
+          sed -i 's/QuickBuds/Barrier*/g' app/src/main/res/values*/strings*.xml
+          find app/src/main -name '*.kt' -exec sed -i 's/"QuickBuds"/"Barrier*"/g' {} +
       - run: ./gradlew assembleRelease
       - name: Release names
         run: cp app/build/outputs/apk/release/app-release.apk Barrier.apk
