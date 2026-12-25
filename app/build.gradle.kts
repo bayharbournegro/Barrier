@@ -33,6 +33,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
+        applicationId = "com.bayharbour.barrier"
         minSdk = 26
         targetSdk = 37
 
