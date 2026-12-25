@@ -87,15 +87,21 @@
           has to be repeated on every `<activity>`.
         -->
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.IntroActivity"
             android:exported="true"
-            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".ui.AssistantGestureActivity"
