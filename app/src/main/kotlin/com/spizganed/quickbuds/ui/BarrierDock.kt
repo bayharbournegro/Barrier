@@ -21,12 +21,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.spizganed.quickbuds.R
 
-class BarrierDock(private val activity: Activity) : View(activity) {
+class BarrierDock(private val activity: Activity, private val current: Int) : View(activity) {
     private val d = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val names = arrayOf("Home", "EQ", "Settings")
-    private var selected = 0
-    private var position = 0f
+    private var selected = current
+    private var position = current.toFloat()
     private var held = false
     private var animator: ValueAnimator? = null
 
@@ -62,23 +62,29 @@ class BarrierDock(private val activity: Activity) : View(activity) {
                 invalidate()
             }
             MotionEvent.ACTION_UP -> { held = false; invalidate(); open(selected) }
-            MotionEvent.ACTION_CANCEL -> { held = false; moveTo(0) }
+            MotionEvent.ACTION_CANCEL -> { held = false; moveTo(current) }
         }
         return true
     }
 
+    @Suppress("DEPRECATION")
     private fun open(tab: Int) {
-        when (tab) {
-            0 -> activity.findViewById<ScrollView>(R.id.mainScroll)?.smoothScrollTo(0, 0)
-            1 -> activity.startActivity(Intent(activity, EqActivity::class.java))
-            else -> activity.startActivity(Intent(activity, SettingsActivity::class.java))
+        if (tab == current) {
+            if (tab == 0) activity.findViewById<ScrollView>(R.id.mainScroll)?.smoothScrollTo(0, 0)
+            return
         }
+        if (tab != 0) {
+            val page = if (tab == 1) EqActivity::class.java else SettingsActivity::class.java
+            activity.startActivity(Intent(activity, page).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        }
+        if (current != 0) activity.finish()
+        activity.overridePendingTransition(0, 0)
     }
 
-    // Back on the home screen: highlight Home again.
+    // Coming back to a page: highlight its own tab again.
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility == VISIBLE) { selected = 0; position = 0f; invalidate() }
+        if (visibility == VISIBLE) { selected = current; position = current.toFloat(); invalidate() }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -150,16 +156,22 @@ class BarrierDock(private val activity: Activity) : View(activity) {
                 line(-11, 3, -5, 3); line(-3, -4, 3, -4); line(5, 5, 11, 5)
             }
             else -> {
-                canvas.drawCircle(x, y, 4 * d, paint)
-                canvas.drawCircle(x, y, 9 * d, paint)
-                line(0, -12, 0, -9); line(0, 9, 0, 12); line(-12, 0, -9, 0); line(9, 0, 12, 0)
+                // Big five-arm star, like the app's *.
+                paint.strokeWidth = 4.5f * d
+                for (k in 0 until 5) {
+                    val a = Math.toRadians(k * 72.0 - 90)
+                    canvas.drawLine(
+                        x, y,
+                        x + (12 * d * Math.cos(a)).toFloat(), y + (12 * d * Math.sin(a)).toFloat(), paint
+                    )
+                }
             }
         }
     }
 
     companion object {
-        fun attach(activity: Activity) {
-            val dock = BarrierDock(activity)
+        fun attach(activity: Activity, tab: Int = 0) {
+            val dock = BarrierDock(activity, tab)
             val d = activity.resources.displayMetrics.density
             val params = FrameLayout.LayoutParams(
                 (282 * d).toInt(), (160 * d).toInt(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
