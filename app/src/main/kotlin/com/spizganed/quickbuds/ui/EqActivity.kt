@@ -305,6 +305,7 @@ class EqActivity : Activity(), BudsConnectionManager.Listener {
 
         selection = SelectionSlider(root)
         setContentView(ScrollView(this).apply { addView(root) })
+        BarrierDock.attach(this, 1)
         render()
     }
 
