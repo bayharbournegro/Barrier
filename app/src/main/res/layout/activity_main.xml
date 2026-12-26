@@ -133,6 +133,11 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <com.spizganed.quickbuds.ui.BarrierCaseView
+                android:id="@+id/barrierCase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
             <include layout="@layout/tile_battery" />
             <include layout="@layout/tile_noise" />
             <include layout="@layout/tile_settings" />
