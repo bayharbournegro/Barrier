@@ -45,6 +45,7 @@ class ThemeActivity : Activity() {
             setBackgroundColor(ThemeRes.color(this@ThemeActivity, R.attr.appColorBg))
             addView(root)
         })
+        BarrierDock.attach(this@ThemeActivity, 2)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
