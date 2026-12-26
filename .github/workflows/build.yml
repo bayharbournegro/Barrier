@@ -59,6 +59,8 @@ jobs:
         run: |
           sed -i 's/QuickBuds/Barrier*/g' app/src/main/res/values*/strings*.xml
           find app/src/main -name '*.kt' -exec sed -i 's/"QuickBuds"/"Barrier*"/g' {} +
+      - name: Rounder corners
+        run: sed -i -E 's/(android:[a-zA-Z]*[rR]adius=")(1[2-9]|2[0-4])dp"/\128dp"/g' app/src/main/res/drawable*/*.xml
       - run: ./gradlew assembleRelease
       - name: Release names
         run: cp app/build/outputs/apk/release/app-release.apk Barrier.apk
