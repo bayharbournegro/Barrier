@@ -70,6 +70,8 @@ jobs:
           sed -i 's#API = ".*"#API = "https://api.github.com/repos/${{ github.repository }}/releases/latest"#' $f
           sed -i 's#GITHUB = ".*"#GITHUB = "https://api.github.com/repos/${{ github.repository }}/releases?per_page=30"#' $f
           sed -i 's#URL_PING = ".*"#URL_PING = "https://localhost/off"#' $(find app/src/main -name UsagePing.kt)
+      - name: Model menu title
+        run: sed -i 's#<string name="model_title">[^<]*</string>#<string name="model_title">Barrier*</string>#' app/src/main/res/values*/strings*.xml
       - run: ./gradlew assembleRelease
       - name: Release names
         run: cp app/build/outputs/apk/release/app-release.apk Barrier.apk
