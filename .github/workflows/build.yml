@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   android:
+    permissions:
+      contents: write
     if: ${{ !inputs.appimage_only }}
     runs-on: ubuntu-24.04
     steps:
@@ -61,6 +63,13 @@ jobs:
           find app/src/main -name '*.kt' -exec sed -i 's/"QuickBuds"/"Barrier*"/g' {} +
       - name: Rounder corners
         run: sed -i -E 's/(android:[a-zA-Z]*[rR]adius=")(1[2-9]|2[0-4])dp"/\128dp"/g' app/src/main/res/drawable*/*.xml
+      - name: My updates, no usage ping
+        run: |
+          sed -i 's/versionName = ".*"/versionName = "7.${{ github.run_number }}.0"/' app/build.gradle.kts
+          f=$(find app/src/main -name UpdateChecker.kt)
+          sed -i 's#API = ".*"#API = "https://api.github.com/repos/${{ github.repository }}/releases/latest"#' $f
+          sed -i 's#GITHUB = ".*"#GITHUB = "https://api.github.com/repos/${{ github.repository }}/releases?per_page=30"#' $f
+          sed -i 's#URL_PING = ".*"#URL_PING = "https://localhost/off"#' $(find app/src/main -name UsagePing.kt)
       - run: ./gradlew assembleRelease
       - name: Release names
         run: cp app/build/outputs/apk/release/app-release.apk Barrier.apk
@@ -69,6 +78,10 @@ jobs:
           path: Barrier.apk
           archive: false
           retention-days: 14
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v7.${{ github.run_number }}.0" Barrier.apk --repo ${{ github.repository }} --title "Barrier 7.${{ github.run_number }}.0" --latest
 
   desktop:
     runs-on: ubuntu-24.04
