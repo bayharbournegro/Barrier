@@ -445,7 +445,7 @@ object ThemeRes {
     /** A rounded rectangle in token colours: cards, pills, chips, sheet backgrounds. */
     fun shape(
         context: Context, fill: Int, stroke: Int? = null, radiusDp: Float,
-        strokeDp: Float = 1f
+        strokeDp: Float = 1.4f
     ) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = dp(context, radiusDp).toFloat()
